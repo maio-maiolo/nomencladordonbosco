@@ -88,94 +88,6 @@ body {
     margin-right: 5px;
 }
 
-.theme-switch-wrapper {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    margin-right: 15px;
-}
-
-.mode-text {
-    color: #94a3b8 !important;
-    font-size: 9px !important;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-/* --- SWITCH DE MODO OSCURO (ESTILO PERILLA MÓVIL) --- */
-.theme-switch { 
-    display: inline-block; 
-    height: 30px; 
-    position: relative; 
-    width: 60px; 
-}
-
-.theme-switch input { 
-    display: none; 
-}
-
-.slider {
-    background-color: #334155;
-    bottom: 0;
-    cursor: pointer;
-    left: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
-    transition: 0.4s;
-    border-radius: 34px;
-    border: 1.5px solid rgba(255, 255, 255, 0.2);
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-    overflow: hidden;
-}
-
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 24px;
-    width: 24px;
-    left: 2px;
-    bottom: 1.5px;
-    background-color: white;
-    border-radius: 50%;
-    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-    z-index: 2;
-}
-
-.slider:after {
-    font-family: "Font Awesome 6 Free", "FontAwesome", sans-serif;
-    content: "\f185";
-    font-weight: 900;
-    position: absolute;
-    left: 7px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px;
-    color: #f59e0b;
-    z-index: 3;
-    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-input:checked + .slider { 
-    background-color: #1e293b; 
-    border-color: #3b82f6;
-}
-
-input:checked + .slider:before { 
-    transform: translateX(30px); 
-    background-color: white;
-}
-
-input:checked + .slider:after {
-    content: "\f186";
-    transform: translateY(-50%) translateX(30px);
-    color: #334155;
-}
-
 .hamburger {
     display: none;
     background: rgba(255, 255, 255, 0.12);
@@ -791,7 +703,7 @@ tr:hover { background: var(--gris-claro); cursor: pointer; }
 /* --- IMPRESIÓN --- */
 @media print {
     body { background: white; padding: 0; }
-    .header-flex, .search-box, .tabla-wrapper, .referencias-container, .footer, .hamburger, .theme-switch-wrapper { display: none !important; }
+    .header-flex, .search-box, .tabla-wrapper, .referencias-container, .footer, .hamburger { display: none !important; }
     .container { box-shadow: none; max-width: 100%; width: 100%; border: none; }
     #titulo-reporte-print { display: block !important; text-align: center; font-size: 22px; margin-top: 20px; font-weight: bold; }
     #mensaje-resultado { display: block !important; border: 2px solid #000 !important; color: black !important; background: white !important; margin: 20px auto !important; width: 90%; }
@@ -1023,3 +935,69 @@ tr:hover { background: var(--gris-claro); cursor: pointer; }
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* === MEJORA VISTA CELULAR (solo <=768px, PC intacta) === */
+@media (max-width:768px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{padding:0}
+  .container{width:100%;max-width:100%;margin:0;border-radius:0;overflow:hidden;box-shadow:none}
+  .header-flex{padding:14px 12px;gap:10px;min-height:104px}
+  .header-logo-container{min-width:0;flex:1;gap:8px!important}
+  .header-logo-container>div{min-width:0}
+  .logo-balanza{height:76px!important;width:auto;flex:0 0 auto}
+  .header-flex h2.titulo-nomenclador{font-size:clamp(13px,4vw,17px)!important;line-height:1.15;margin:0;white-space:normal}
+  .header-flex small{font-size:10.5px!important;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-container{gap:7px;margin:0;flex:0 0 auto}
+  .hamburger{width:56px;height:54px;padding:0;border-radius:14px;font-size:26px;flex:0 0 auto}
+  .search-box{padding:12px!important;gap:10px!important}
+  .search-box input{width:100%;min-height:48px;font-size:16px!important;border-radius:11px;padding:0 13px}
+  .acciones-secundarias{display:grid!important;grid-template-columns:1.55fr .72fr .72fr;gap:7px!important}
+  .btn-search,.btn-historial-vertical,#btn-lista{width:100%!important;height:46px!important;min-width:0;border-radius:11px!important}
+  .btn-search{font-size:12px!important}
+  .btn-historial-vertical,#btn-lista{font-size:9.5px!important}
+  .btn-historial-vertical .texto-historial,#btn-lista .texto-historial{font-size:9.5px!important}
+  #mensaje-resultado{margin:10px 12px!important;padding:12px 13px!important;border-radius:12px;line-height:1.45;overflow-wrap:anywhere}
+  #btn-estoy-aca{width:calc(100% - 24px)!important;margin:10px 12px!important;min-height:48px;border-radius:12px!important}
+  #acciones-resultado{margin:10px 12px!important;gap:8px!important}
+  #acciones-resultado button{min-width:0;min-height:48px;padding:12px 6px!important;font-size:14px!important}
+  .map-container{margin:10px 12px 14px!important;padding:0!important;width:calc(100% - 24px);border-radius:14px;overflow:hidden!important}
+  .map-container iframe,#mapaFrame{display:block;width:100%!important;max-width:100%;height:52dvh!important;min-height:340px;border:0!important;border-radius:14px}
+  .btn-flotante-ir{bottom:14px!important;right:12px!important;padding:10px 17px!important;font-size:16px!important}
+  .tabla-wrapper{margin:10px 12px!important;width:calc(100% - 24px);overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+  .tabla-wrapper table{min-width:0;width:100%}
+  th,td{padding:9px 7px!important;font-size:12px!important;overflow-wrap:anywhere}
+  .referencias-container{margin:10px 12px!important}
+  .sugerencias-dropdown{left:0!important;right:0!important;width:100%!important;max-width:100%}
+  .footer{padding:18px 14px 24px}
+}
+@media (max-width:380px){
+  .header-flex{min-height:94px;padding:12px 10px}
+  .logo-balanza{height:66px!important}
+  .hamburger{width:52px;height:50px;font-size:24px}
+  .acciones-secundarias{grid-template-columns:1.35fr .75fr .75fr}
+}
+
+/* === FIX HAMBURGUESA CELULAR (solo <=768px) === */
+@media (max-width:768px){
+  .nav-container{position:static}
+  .hamburger{display:flex!important;position:relative;z-index:1002;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .hamburger i{pointer-events:none}
+  .nav-buttons.active{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+}
+/* FOOTER COMPACTO - 2 LINEAS */
+.footer{padding:8px 16px !important}
+.footer-content{gap:2px !important}
+.footer-col{gap:2px !important}
+.footer-logo{font-size:12px !important;line-height:1.2 !important;gap:6px !important}
+.footer-icono-inline{width:18px !important;height:18px !important}
+.footer-col p{font-size:11px !important;line-height:1.2 !important;margin:0 !important}
+@media (max-width:768px){
+  .footer{padding:8px 12px !important}
+  .footer-content{gap:2px !important}
+}
+/* FOOTER TEXTO CENTRADO */
+.footer{text-align:center !important}
+.footer-content{justify-content:center !important;align-items:center !important;text-align:center !important}
+.footer-col{align-items:center !important;text-align:center !important}
+.footer-logo{justify-content:center !important;text-align:center !important}
+.footer-col p{text-align:center !important}
