@@ -320,11 +320,11 @@ function mostrarAccionesResultado(texto) {
         cont.style.cssText = 'display:flex;gap:10px;margin:0;flex:2 1 0;min-width:0;';
         const estiloBtn = 'flex:1;padding:7px 10px;cursor:pointer;font-size:14px;letter-spacing:.2px;font-family:inherit;';
         cont.innerHTML =
-            '<button type="button" id="btn-copiar-resultado" style="' + estiloBtn + 'background:linear-gradient(180deg,#ffffff,#e8eef6);color:#0F2A4A;border:1px solid #c3d0e0;box-shadow:0 4px 0 #b9c8da,0 10px 20px rgba(15,42,74,.16),inset 0 1px 0 #fff;"><span class="icono-btn"><i class="fa-solid fa-copy"></i></span>Copiar</button>' +
+            '<button type="button" id="btn-copiar-resultado" style="' + estiloBtn + 'background:linear-gradient(180deg,#ffffff,#e8eef6);color:#0F2A4A;border:1px solid #c3d0e0;box-shadow:0 4px 0 #b9c8da,0 10px 20px rgba(15,42,74,.16),inset 0 1px 0 #fff;"><span class="icono-btn"><i class="fa-solid fa-map-location-dot"></i></span>Mi zona</button>' +
             '<button type="button" id="btn-compartir-resultado" style="' + estiloBtn + 'background:linear-gradient(180deg,#24507f,#0F2A4A);color:#fff;border:1px solid #0a1e36;box-shadow:0 4px 0 #061527,0 12px 22px rgba(15,42,74,.38),inset 0 1px 0 rgba(255,255,255,.35);"><span class="icono-btn"><i class="fa-solid fa-share-nodes"></i></span>Compartir</button>';
         const fila = document.getElementById('fila-estoy-acciones');
         if (fila) fila.appendChild(cont); else mensaje.after(cont);
-        cont.querySelector('#btn-copiar-resultado').addEventListener('click', copiarResultado);
+        cont.querySelector('#btn-copiar-resultado').addEventListener('click', detectarMiZona);
         cont.querySelector('#btn-compartir-resultado').addEventListener('click', compartirResultado);
     }
     const filaAcc = document.getElementById('fila-estoy-acciones');
@@ -365,8 +365,8 @@ function copiarConFallback(listo) {
 function compartirResultado() {
     if (navigator.share) {
         navigator.share({ text: textoParaCompartir }).catch(() => {});
-    } else {
-        copiarResultado();
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(textoParaCompartir).catch(() => {});
     }
 }
 
@@ -453,6 +453,93 @@ function mostrarFechaActualizacion() {
     copy.after(p);
 }
 
+
+
+const ICONO_SVG = {
+ pin: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#d1fae5,#a7f3d0);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(16,185,129,.25);flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 21.5S5 15.9 5 10.2C5 6.3 8.1 3.5 12 3.5s7 2.8 7 6.7c0 5.7-7 11.3-7 11.3Z" fill="#059669"/><circle cx="12" cy="10.2" r="2.7" fill="#fff"/></svg></span>',
+ ok: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#34d399,#059669);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(5,150,105,.35);flex:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+ comisaria: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#dbeafe,#bfdbfe);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(15,42,74,.28);flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2.2 21.5 7h-19L12 2.2Z" fill="#0F2A4A"/><rect x="3.6" y="8.4" width="16.8" height="1.9" rx=".6" fill="#24507f"/><rect x="5" y="11.2" width="2.3" height="6.4" rx=".5" fill="#0F2A4A"/><rect x="16.7" y="11.2" width="2.3" height="6.4" rx=".5" fill="#0F2A4A"/><path d="m12 10.3 1.1 2.25 2.48.36-1.8 1.75.43 2.47L12 16.07l-2.21 1.16.43-2.47-1.8-1.75 2.48-.36L12 10.3Z" fill="#E9C46A"/><rect x="10.4" y="18.4" width="3.2" height="3.1" rx=".5" fill="#0F2A4A"/><rect x="2.8" y="21.2" width="18.4" height="1.6" rx=".8" fill="#0F2A4A"/></svg></span>',
+ alerta: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#fbbf24,#f59e0b);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(217,119,6,.35);flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 4v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.9" fill="#fff"/></svg></span>',
+ error: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(220,38,38,.32);flex:none"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span>',
+ mapa: '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#dbeafe,#bfdbfe);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(37,99,235,.28);flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" fill="#2563eb"/><path d="M9 4v14M15 6v14" stroke="#fff" stroke-width="1.6"/></svg></span>'
+};
+const lineaIcono = (icono, texto) => '<span style="display:inline-flex;align-items:center;gap:7px;vertical-align:middle">' + icono + '<span>' + texto + '</span></span>';
+// ===== Mi zona: usa la ubicación de "Mi ubicación" y la cruza con data.js =====
+let ultimaUbicacion = null;
+
+function obtenerUbicacion() {
+    if (ultimaUbicacion) return Promise.resolve(ultimaUbicacion);
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('sin-gps'));
+        navigator.geolocation.getCurrentPosition(pos => {
+            ultimaUbicacion = { lat: pos.coords.latitude, lng: pos.coords.longitude, precision: Math.round(pos.coords.accuracy) };
+            resolve(ultimaUbicacion);
+        }, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    });
+}
+
+async function detectarMiZona() {
+    const btn = document.getElementById('btn-copiar-resultado');
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Detectando zona...';
+    btn.disabled = true;
+    try {
+        const { lat, lng, precision } = await obtenerUbicacion();
+        const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=' + lat + '&lon=' + lng);
+        const datos = await r.json();
+        const dir = datos.address || {};
+        const calleGps = dir.road || dir.pedestrian || dir.footway || '';
+        const altura = parseInt((dir.house_number || '').replace(/\D/g, ''), 10);
+        if (!calleGps) throw new Error('sin-calle');
+
+        // Calle de data.js que mejor coincide con la calle del GPS
+        const normGps = normalizarTexto(calleGps);
+        const tokens = s => normalizarTexto(s).split(' ').filter(w => w.length > 2 && !['av','gral','cnel','de','la','los','las','del'].includes(w));
+        const tokGps = tokens(calleGps);
+        let mejor = null, mejorPuntaje = 0;
+        baseDeDatos.forEach(c => {
+            const tok = tokens(c.nombre);
+            const comunes = tok.filter(w => tokGps.includes(w)).length;
+            const puntaje = comunes / Math.max(tok.length, tokGps.length, 1);
+            if (puntaje > mejorPuntaje) { mejorPuntaje = puntaje; mejor = c.nombre; }
+        });
+        const aviso = precision > 50 ? '<br><small>' + lineaIcono(ICONO_SVG.alerta, 'Precisión aprox. ' + precision + ' m: cerca de un límite puede variar.') + '</small>' : '';
+        const mapa = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
+
+        if (!mejor || mejorPuntaje < 0.5) {
+            mostrarMensajeUbicacion(lineaIcono(ICONO_SVG.pin, 'Estás en <b>' + calleGps + (altura ? ' ' + altura : '') + '</b>') + '<br>' + lineaIcono(ICONO_SVG.error, 'Fuera de la jurisdicción de la Cría. Norte 8va - Don Bosco (calle no figura en el nomenclador).') + aviso);
+            textoParaCompartir = '📍 ' + calleGps + (altura ? ' ' + altura : '') + '\nFuera de jurisdicción Cría. Norte 8va Don Bosco\nMapa: ' + mapa;
+            return;
+        }
+        const tramos = baseDeDatos.filter(c => c.nombre === mejor);
+        if (!altura) {
+            const zonas = [...new Set(tramos.map(c => c.zona))].join(' / ');
+            mostrarMensajeUbicacion(lineaIcono(ICONO_SVG.pin, 'Estás sobre <b>' + mejor + '</b> (sin altura detectada)') + '<br>' + lineaIcono(ICONO_SVG.mapa, 'Zona/s posible/s según altura: <b>ZONA ' + zonas + '</b>') + aviso);
+            textoParaCompartir = '📍 ' + mejor + '\nZona/s posible/s: ' + zonas + ' - Cría. Norte 8va Don Bosco\nMapa: ' + mapa;
+            return;
+        }
+        const tramo = tramos.find(c => altura >= c.desde && altura <= c.hasta);
+        if (!tramo) {
+            mostrarMensajeUbicacion(lineaIcono(ICONO_SVG.pin, 'Estás en <b>' + mejor + ' ' + altura + '</b>') + '<br>' + lineaIcono(ICONO_SVG.error, 'Esa altura está fuera de la jurisdicción de la Cría. Norte 8va - Don Bosco.') + aviso);
+            textoParaCompartir = '📍 ' + mejor + ' ' + altura + '\nFuera de jurisdicción Cría. Norte 8va Don Bosco\nMapa: ' + mapa;
+            return;
+        }
+        const ladoMal = tramo.limite && ((tramo.limite === 'par') !== (altura % 2 === 0));
+        mostrarMensajeUbicacion(lineaIcono(ICONO_SVG.pin, 'Estás en <b>' + mejor + ' ' + altura + '</b>') + '<br>' +
+            (ladoMal ? lineaIcono(ICONO_SVG.alerta, 'Límite de jurisdicción: este lado (' + (altura % 2 === 0 ? 'par' : 'impar') + ') no corresponde. El lado ' + tramo.limite + ' es <b>ZONA ' + tramo.zona + '</b>.')
+                     : lineaIcono(ICONO_SVG.ok, '<b>ZONA ' + tramo.zona + '</b> - COMISARÍA NORTE 8VA DON BOSCO')) +
+            (tramo.observacion ? '<br><small>' + lineaIcono(ICONO_SVG.comisaria, tramo.observacion) + '</small>' : '') + aviso);
+        textoParaCompartir = '📍 ' + mejor + ' ' + altura + '\n' + (ladoMal ? 'Límite: lado ' + tramo.limite + ' ZONA ' + tramo.zona : 'ZONA ' + tramo.zona + ' - COMISARÍA NORTE 8VA DON BOSCO') + '\nMapa: ' + mapa;
+    } catch (e) {
+        mostrarMensajeUbicacion(e && e.code === 1
+            ? lineaIcono(ICONO_SVG.alerta, 'Permiso de ubicación denegado. Activalo en el navegador y tocá primero "Mi ubicación".')
+            : lineaIcono(ICONO_SVG.alerta, 'No se pudo detectar tu zona. Tocá primero "Mi ubicación" y volvé a intentar.'));
+    } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+    }
+}
+
 // Botón "Estoy acá": centra el mapa en tu ubicación (pide permiso al tocarlo)
 function crearBotonEstoyAca() {
     const mensaje = document.getElementById('mensaje-resultado');
@@ -477,6 +564,7 @@ function crearBotonEstoyAca() {
                 const lat = pos.coords.latitude;
                 const lng = pos.coords.longitude;
                 const precision = Math.round(pos.coords.accuracy);
+                ultimaUbicacion = { lat, lng, precision };
                 document.getElementById('mapaFrame').src =
                     'https://maps.google.com/maps?q=' + lat + ',' + lng + '&z=18&output=embed';
                 const btnIr = document.getElementById('btn-ir-flotante');
