@@ -2,7 +2,7 @@
    IMPORTANTE: cada vez que actualices data.js, script.js, style.css o
    index.html, cambiá el número de versión de abajo (v1 -> v2, v3...).
    Así los celulares descargan la versión nueva y no quedan con la vieja. */
-const CACHE = 'nomenclador-v11';
+const CACHE = 'nomenclador-v12';
 
 const ARCHIVOS = [
     './',
